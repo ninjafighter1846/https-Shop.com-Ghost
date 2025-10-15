@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Notruf RP | Admin, Noko & Casino</title>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+<style>
+body { font-family: 'Roboto', sans-serif; margin:0; background:#2C2F33; color:white; overflow-x:hidden; }
+header { background:#7289DA; display:flex; justify-content:space-between; align-items:center; padding:15px 20px; }
+header .logo-title { display:flex; align-items:center; }
+header img { height:50px; }
+header h1 { margin-left:10px; font-size:2rem; }
+header .nokos { font-size:1.2rem; background:#23272A; padding:8px 15px; border-radius:8px; }
+nav { display:flex; justify-content:center; background:#23272A; padding:10px 0; gap:20px; flex-wrap:wrap; }
+nav button { background:#7289DA; color:white; border:none; padding:10px 20px; border-radius:5px; cursor:pointer; font-weight:bold; transition:0.2s; }
+nav button:hover { background:#5b6eae; }
+#shopContainer, #casino, #nokoGame, #adminPanel { display:flex; flex-wrap:wrap; justify-content:center; padding:40px 20px; gap:20px; }
+.title-item, .upgrade, .casino-card, .admin-card { background:#23272A; border-radius:10px; padding:20px; width:250px; text-align:center; transition:0.2s; }
+.title-item:hover, .upgrade:hover, .casino-card:hover, .admin-card:hover { transform:scale(1.05); }
+.title-item h3, .upgrade h3, .admin-card h3 { margin-top:0; font-size:1.5rem; color:#FFD700; }
+#adminPanel { display:none; flex-direction:column; align-items:center; padding:40px; }
+#nokoGame { display:none; position:relative; height:calc(100vh - 110px); width:100%; background:#1c1f23; }
+#stopButton { position:absolute; top:20px; right:20px; background:#7289DA; color:white; border:none; padding:10px 20px; border-radius:5px; cursor:pointer; }
+#coin { position:absolute; top:50%; left:50%; transform:translate(-50%, -50%); width:120px; height:120px; cursor:pointer; transition:0.1s; }
+#coin img { width:100%; height:100%; }
+#upgrades { position:absolute; top:50px; left:20px; width:220px; }
+#leaderboard { position:absolute; top:50px; right:20px; width:220px; background:#23272A; padding:15px; border-radius:8px; }
+#leaderboard h3 { margin-top:0; color:#FFD700; }
+#leaderboard ul { list-style:none; padding-left:0; }
+#leaderboard li { margin-bottom:5px; }
+#casino { flex-direction:column; align-items:center; display:none; text-align:center; padding:40px; }
+#casinoResult { margin-top:20px; font-size:1.2rem; color:#FFD700; }
+#casinoWheel { margin-top:20px; width:200px; height:200px; border-radius:50%; border:10px solid #FFD700; display:flex; justify-content:center; align-items:center; font-weight:bold; font-size:1.5rem; color:white; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo-title">
+    <img src="https://cdn-icons-png.flaticon.com/512/2111/2111370.png" alt="Logo">
+    <h1>Notruf RP</h1>
+  </div>
+  <div class="nokos">Nokos: <span id="nokosCount">0</span> | Rolle: <span id="currentRole">Keine</span></div>
+</header>
+
+<nav>
+  <button onclick="showRoles()">Rollen-Shop</button>
+  <button onclick="startNokoGame()">Noko Klick</button>
+  <button onclick="showCasino()">Casino</button>
+  <button id="adminBtn" style="display:none;" onclick="showAdminPanel()">Admin Panel</button>
+</nav>
+
+<div id="shopContainer"></div>
+
+<div id="nokoGame">
+  <button id="stopButton" onclick="stopNokoGame()">Stop</button>
+  <div id="coin"><img src="https://cdn-icons-png.flaticon.com/512/2111/2111370.png" alt="Coin"></div>
+  <div id="upgrades"></div>
+  <div id="leaderboard">
+    <h3>Leaderboard</h3>
+    <ul id="leaderboardList"></ul>
+  </div>
+</div>
+
+<div id="casino">
+  <h2>🎰 Casino</h2>
+  <p>Setze deine Nokos und drehe das Rad!</p>
+  <input type="number" id="casinoBet" placeholder="Einsatz in Nokos" style="padding:5px;">
+  <button onclick="playCasino()">Spielen</button>
+  <div id="casinoWheel">🎲</div>
+  <div id="casinoResult"></div>
+</div>
+
+<div id="adminPanel">
+  <h2 style="color:#FFD700;">Admin Panel</h2>
+  <div class="admin-card">
+    <h3>➕ / ➖ Nokos verwalten</h3>
+    <input type="number" id="adminNokosAmount" placeholder="Menge" style="width:60%;padding:5px;">
+    <button onclick="adminAddNokos()">+ Hinzufügen</button>
+    <button onclick="adminRemoveNokos()">- Entfernen</button>
+  </div>
+  <div class="admin-card">
+    <h3>🎁 / ❌ Rollen verwalten</h3>
+    <select id="adminRoleSelect" style="width:70%;padding:5px;"></select><br><br>
+    <button onclick="adminGiveRole()">Rolle geben</button>
+    <button onclick="adminRemoveRole()">Rolle entfernen</button>
+  </div>
+  <div class="admin-card">
+    <h3>Leaderboard verwalten</h3>
+    <input type="text" id="searchPlayer" placeholder="Spielername suchen" style="width:70%;padding:5px;">
+    <button onclick="adminRemovePlayer()">Spieler entfernen</button>
+    <button onclick="resetLeaderboard()">Alle löschen</button>
+  </div>
+  <div class="admin-card">
+    <h3>Alles zurücksetzen</h3>
+    <button onclick="resetAllNokos()">Alle Nokos zurücksetzen</button>
+    <button onclick="resetAllRoles()">Alle Rollen zurücksetzen</button>
+  </div>
+  <div class="admin-card">
+    <h3>Backup</h3>
+    <button onclick="exportData()">Daten exportieren</button>
+    <input type="file" id="importFile" style="margin-top:5px;">
+    <button onclick="importData()">Daten importieren</button>
+  </div>
+</div>
+
+<script>
+let nokos = 0;
+let nokosPerClick = 1;
+let playerName = prompt("Gib deinen Spielernamen ein:") || "Spieler";
+let leaderboard = [];
+let purchasedTitles = [];
+
+const nokosCount = document.getElementById('nokosCount');
+const currentRoleDisplay = document.getElementById('currentRole');
+const shopContainer = document.getElementById('shopContainer');
+const nokoGame = document.getElementById('nokoGame');
+const coin = document.getElementById('coin');
+const upgradesDiv = document.getElementById('upgrades');
+const leaderboardList = document.getElementById('leaderboardList');
+const adminPanel = document.getElementById('adminPanel');
+const casinoDiv = document.getElementById('casino');
+const casinoWheel = document.getElementById('casinoWheel');
+const casinoResult = document.getElementById('casinoResult');
+
+if(playerName === "adrian054273") document.getElementById('adminBtn').style.display = "inline-block";
+
+// =================== Rollen ===================
+const roles = [];
+for(let i=1;i<=65;i++){
+  roles.push({name:"Rolle "+i, price:i*20000});
+}
+let currentRole = purchasedTitles[0] || "Keine";
+
+// Lokaler Speicher
+if(localStorage.getItem('notrufData')){
+  const data = JSON.parse(localStorage.getItem('notrufData'));
+  nokos = data.nokos||0;
+  nokosPerClick = data.nokosPerClick||1;
+  purchasedTitles = data.purchasedTitles||[];
+  leaderboard = data.leaderboard||[];
+  nokosCount.textContent=nokos;
+  updateCurrentRole();
+}
+
+// =================== Funktionen ===================
+function saveGame(){ localStorage.setItem('notrufData',JSON.stringify({nokos,nokosPerClick,purchasedTitles,leaderboard})); }
+function updateCurrentRole(){ currentRole = purchasedTitles[purchasedTitles.length-1]||"Keine"; currentRoleDisplay.textContent=currentRole; }
+
+// ----------------- Shop -----------------
+function showRoles(){
+  shopContainer.style.display="flex"; nokoGame.style.display="none"; casinoDiv.style.display="none"; adminPanel.style.display="none";
+  shopContainer.innerHTML="";
+  roles.forEach((r,i)=>{
+    const div=document.createElement('div'); div.classList.add('title-item');
+    const owned = purchasedTitles.includes(r.name)?" (Gekauft)":"";
+    div.innerHTML=`<h3>${r.name}${owned}</h3><p>Preis: ${r.price} Nokos</p><button onclick="buyRole(${i})">Kaufen</button>`;
+    shopContainer.appendChild(div);
+  });
+}
+function buyRole(i){ const r=roles[i]; if(purchasedTitles.includes(r.name)){alert("Rolle bereits gekauft!"); return;} if(nokos>=r.price){ nokos-=r.price; purchasedTitles.push(r.name); updateCurrentRole(); nokosCount.textContent=nokos; alert(`Du hast ${r.name} gekauft!`); updateLeaderboard(); saveGame(); showRoles(); }else{alert("Nicht genug Nokos!");}}
+
+// ----------------- Noko Klick -----------------
+let upgradeList=[{name:"+1 pro Klick",baseCost:50,perClick:1},{name:"+5 pro Klick",baseCost:250,perClick:5},{name:"+10 pro Klick",baseCost:500,perClick:10}];
+function startNokoGame(){ shopContainer.style.display="none"; nokoGame.style.display="block"; casinoDiv.style.display="none"; adminPanel.style.display="none"; renderUpgrades(); updateLeaderboard(); }
+function stopNokoGame(){ nokoGame.style.display="none"; showRoles(); }
+coin.addEventListener('click',()=>{ nokos+=nokosPerClick; nokosCount.textContent=nokos; coin.style.transform="translate(-50%,-50%) scale(1.2)"; setTimeout(()=>{coin.style.transform="translate(-50%,-50%) scale(1)";},100); updateLeaderboard(); saveGame(); });
+function renderUpgrades(){ upgradesDiv.innerHTML=""; upgradeList.forEach((u,i)=>{ const cost=Math.floor(u.baseCost); const div=document.createElement('div'); div.classList.add('upgrade'); div.innerHTML=`<h3>${u.name}</h3><p>Kosten: ${cost} Nokos</p><button onclick="buyUpgrade(${i})">Kaufen</button>`; upgradesDiv.appendChild(div); });}
+function buyUpgrade(i){ const u=upgradeList[i]; const cost=Math.floor(u.baseCost); if(nokos>=cost){ nokos-=cost; nokosPerClick+=u.perClick; u.baseCost=Math.floor(u.baseCost*1.7); u.perClick=Math.floor(u.perClick*1.5); nokosCount.textContent=nokos; renderUpgrades(); updateLeaderboard(); saveGame(); }else{ alert("Nicht genug Nokos!"); }}
+
+// ----------------- Leaderboard -----------------
+function updateLeaderboard(){ let p=leaderboard.find(p=>p.name===playerName); if(p){p.nokos=nokos;}else{leaderboard.push({name:playerName,nokos:nokos});} leaderboard.sort((a,b)=>b.nokos-a.nokos); leaderboardList.innerHTML=""; leaderboard.slice(0,5).forEach(p=>{ const li=document.createElement('li'); li.textContent=`${p.name}: ${p.nokos}`; leaderboardList.appendChild(li); }); saveGame(); }
+
+// ----------------- Casino -----------------
+function showCasino(){ shopContainer.style.display="none"; nokoGame.style.display="none"; adminPanel.style.display="none"; casinoDiv.style.display="flex"; casinoWheel.textContent="🎲"; casinoResult.textContent=""; }
+function playCasino(){ const bet=parseInt(document.getElementById('casinoBet').value); if(isNaN(bet)||bet<=0){alert("Ungültiger Einsatz!"); return;} if(bet>nokos){alert("Nicht genug Nokos!"); return;}
+const angles=[0,60,120,180,240,300]; let result=Math.floor(Math.random()*6); casinoWheel.style.transition="transform 3s ease-out"; casinoWheel.style.transform=`rotate(${360*3+angles[result]}deg)`; setTimeout(()=>{ let winnings=0; if(result<3){ winnings=-bet; casinoResult.textContent=`Du hast verloren! -${bet} Nokos`; } else if(result<5){ winnings=bet*2; casinoResult.textContent=`Gewinn: ${winnings} Nokos!`; } else{ winnings=bet*5; casinoResult.textContent=`🎉 Jackpot! Gewinn: ${winnings} Nokos!`; } nokos+=winnings; if(nokos<0) nokos=0; nokosCount.textContent=nokos; updateLeaderboard(); saveGame(); casinoWheel.style.transition="none"; casinoWheel.style.transform="rotate(0deg)";},3100); }
+
+// ----------------- Admin Panel -----------------
+const roleSelectAdmin = document.getElementById('adminRoleSelect');
+function populateAdminRoles(){ roleSelectAdmin.innerHTML=""; roles.forEach(r=>{ const opt=document.createElement('option'); opt.value=r.name; opt.textContent=r.name; roleSelectAdmin.appendChild(opt); }); }
+populateAdminRoles();
+
+function adminAddNokos(){ const amt=parseInt(document.getElementById('adminNokosAmount').value); if(isNaN(amt)||amt<=0){alert("Ungültige Menge!");return;} nokos+=amt; nokosCount.textContent=nokos; saveGame(); alert(`${amt} Nokos hinzugefügt!`);}
+function adminRemoveNokos(){ const amt=parseInt(document.getElementById('adminNokosAmount').value); if(isNaN(amt)||amt<=0){alert("Ungültige Menge!");return;} nokos-=amt; if(nokos<0) nokos=0; nokosCount.textContent=nokos; saveGame(); alert(`${amt} Nokos entfernt!`);}
+function adminGiveRole(){ const r=roleSelectAdmin.value; if(purchasedTitles.includes(r)){alert("Rolle bereits vorhanden!");return;} purchasedTitles.push(r); updateCurrentRole(); saveGame(); alert(`Rolle ${r} vergeben!`);}
+function adminRemoveRole(){ const r=roleSelectAdmin.value; const idx=purchasedTitles.indexOf(r); if(idx>-1){purchasedTitles.splice(idx,1); updateCurrentRole(); saveGame(); alert(`Rolle ${r} entfernt!`);}else{alert("Spieler besitzt diese Rolle nicht!");}}
+function adminRemovePlayer(){ const name=document.getElementById('searchPlayer').value.trim(); if(!name){alert("Spielername eingeben!"); return;} const idx=leaderboard.findIndex(p=>p.name===name); if(idx>-1){leaderboard.splice(idx,1); updateLeaderboard(); saveGame(); alert(`Spieler ${name} entfernt!`);}else{alert("Spieler nicht gefunden!");}}
+function resetLeaderboard(){ if(confirm("Leaderboard wirklich löschen?")){ leaderboard=[]; updateLeaderboard(); saveGame(); }}
+function resetAllNokos(){ if(confirm("Alle Nokos wirklich zurücksetzen?")){ nokos=0; nokosCount.textContent=nokos; saveGame(); alert("Alle Nokos zurückgesetzt!"); }}
+function resetAllRoles(){ if(confirm("Alle Rollen wirklich zurücksetzen?")){ purchasedTitles=[]; updateCurrentRole(); saveGame(); alert("Alle Rollen zurückgesetzt!"); }}
+function exportData(){ const data=JSON.stringify({nokos,nokosPerClick,purchasedTitles,leaderboard}); const blob=new Blob([data],{type:"application/json"}); const url=URL.createObjectURL(blob); const a=document.createElement('a'); a.href=url; a.download="notrufData.json"; a.click(); URL.revokeObjectURL(url);}
+function importData(){ const file=document.getElementById('importFile').files[0]; if(!file){alert("Datei auswählen!"); return;} const reader=new FileReader(); reader.onload=function(e){ try{ const data=JSON.parse(e.target.result); nokos=data.nokos||0; nokosPerClick=data.nokosPerClick||1; purchasedTitles=data.purchasedTitles||[]; leaderboard=data.leaderboard||[]; updateCurrentRole(); nokosCount.textContent=nokos; updateLeaderboard(); saveGame(); alert("Daten erfolgreich importiert!"); }catch(err){alert("Ungültige Datei!");} }; reader.readAsText(file);}
+
+// Show Admin Panel
+function showAdminPanel(){ shopContainer.style.display="none"; nokoGame.style.display="none"; casinoDiv.style.display="none"; adminPanel.style.display="flex"; populateAdminRoles(); }
+</script>
+
+</body>
+</html>
